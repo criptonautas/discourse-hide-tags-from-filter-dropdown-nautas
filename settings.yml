@@ -3,4 +3,4 @@ hide_tags:
   list_type: tag
   default: ""
   description:
-    en: 'Tags to hide from the from the filter drop-down.'
+    en: 'Tags to hide from the filter drop-down.'

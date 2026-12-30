@@ -1,28 +1,55 @@
-import { apiInitializer } from "discourse/lib/api";
 import { computed } from "@ember/object";
-import { makeArray } from "discourse-common/lib/helpers";
+import { apiInitializer } from "discourse/lib/api";
+import classPrepend from "discourse/lib/class-prepend";
+import TagDrop from "discourse/select-kit/components/tag-drop";
 
-const PLUGIN_ID = "hide-tags-from-the-filter-drop-down";
-export default apiInitializer("0.11.1", (api) => {
-  const hiddenTags = settings.hide_tags.split("|");
+export default apiInitializer((api) => {
+  const hiddenTags = settings.hide_tags.split("|").filter(Boolean);
+  const visible = (tag) => !hiddenTags.includes(tag.name);
 
-  if (!hiddenTags.length) {
-    return;
-  }
-
-  api.modifyClass("component:tag-drop", {
-    pluginId: PLUGIN_ID,
-
-    content: computed("topTags.[]", "shortcuts.[]", function () {
-      const topTags = this.topTags
-        .slice(0, this.maxTagsInFilterList)
-        .filter((tag) => !hiddenTags.includes(tag));
-
-      if (this.sortTagsAlphabetically && topTags) {
-        return this.shortcuts.concat(topTags.sort());
-      } else {
-        return this.shortcuts.concat(makeArray(topTags));
-      }
-    }),
+  // The new select controls, behind enable_new_select_controls
+  api.registerValueTransformer("d-select-extensions", ({ value: selects }) => {
+    selects.forIdentifier("breadcrumb-tag", (spec) => {
+      spec.content((options) =>
+        options.filter(({ record }) => visible(record))
+      );
+    });
   });
+
+  // select-kit, until core removes it
+  classPrepend(
+    TagDrop,
+    (Superclass) =>
+      class extends Superclass {
+        @computed(
+          "currentCategory",
+          "site.category_top_tags.[]",
+          "site.top_tags.[]"
+        )
+        get topTags() {
+          return super.topTags.filter(visible);
+        }
+
+        search(filter) {
+          if (!filter) {
+            // already filtered, via topTags -> content
+            return super.search(filter);
+          }
+
+          // core omits categoryId here, so tags restricted to other categories
+          // leak into the search results
+          return this.tagUtils
+            .searchTags(
+              "/tags/filter/search",
+              {
+                q: filter,
+                limit: this.maxTagSearchResults,
+                categoryId: this.currentCategory?.id,
+              },
+              this._transformJson
+            )
+            .then((tags) => tags?.filter(visible));
+        }
+      }
+  );
 });

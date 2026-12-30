@@ -1,8 +1,9 @@
 {
-  "about_url": "https://github.com/Arkshine/discourse-hide-tags-from-filter-dropdown/README.md",
-  "license_url": "https://github.com/Arkshine/discourse-hide-tags-from-filter-dropdown/LICENSE.md",
-  "assets": {
-  },
-  "name": "Hide tags from the filter drop-down",
-  "component": true
+  "name": "Hide Tags from the Filter Drop-down Nautas",
+  "authors": "Arkshine — Forked by Criptonautas",
+  "about_url": "https://github.com/criptonautas/discourse-hide-tags-from-filter-dropdown-nautas",
+  "license_url": "https://github.com/criptonautas/discourse-hide-tags-from-filter-dropdown-nautas/blob/main/LICENSE.md",
+  "component": true,
+  "minimum_discourse_version": "2026.2.0",
+  "assets": {}
 }
